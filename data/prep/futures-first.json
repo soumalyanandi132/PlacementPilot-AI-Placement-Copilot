@@ -1,0 +1,56 @@
+{
+  "company": "Futures First",
+  "role": "Market Analyst / Trainee International Markets",
+  "updated": "2026-11",
+  "online_test": {
+    "sections": [
+      {"name": "Logical reasoning + aptitude", "questions": 28, "minutes": 25, "format": "MCQ",
+       "topics": ["Data interpretation (tables, bar and pie charts)", "Number and letter series", "Blood relations", "Coding-decoding", "Directions and seating", "Attention to detail", "Visual / pattern puzzles", "Probability and permutations"]},
+      {"name": "Speed maths", "questions": 40, "minutes": 8, "format": "Typed answers, no options",
+       "topics": ["Squares and roots", "Decimals", "Near-100 multiplication", "Percentages", "HCF / LCM", "BODMAS"]}
+    ],
+    "negative_marking": "unknown (one 2023 report mentions negative marking in one section)",
+    "notes": ["Reported totals: 68 questions in about 33 minutes (2024-2025)",
+              "Some candidates report 5 minutes for the 40 speed-maths questions",
+              "Sections are timed separately"]
+  },
+  "rounds": [
+    {"name": "Online assessment", "what_happens": "Reasoning/aptitude section, then speed maths."},
+    {"name": "Group round (fastest finger first)", "what_happens": "5-6 candidates; maths questions read out, the first correct answer scores. Elimination round."},
+    {"name": "Interviews (2-3, about 20 min each)", "what_happens": "Mental maths without pen or paper, puzzles, basic markets, resume questions, HR and stress questions."}
+  ],
+  "past_questions": [
+    {"round": "Online test", "question": "Square of 0.09"},
+    {"round": "Online test", "question": "117 x 119"},
+    {"round": "Online test", "question": "99^2 + 1^2"},
+    {"round": "Online test", "question": "99% of 99"},
+    {"round": "Online test", "question": "Cube root of 1331"},
+    {"round": "Interview", "question": "Square of 37 in 15 seconds"},
+    {"round": "Interview", "question": "36 x 28 with eyes closed"},
+    {"round": "Interview", "question": "55 x 65"},
+    {"round": "Interview", "question": "Square root of 676"},
+    {"round": "Interview", "question": "Number of squares on a chessboard"},
+    {"round": "Interview", "question": "Remember a 10-20 digit number and repeat it at the end"},
+    {"round": "Interview", "question": "Why Futures First? Why not a core company?"},
+    {"round": "Interview", "question": "What is the riskiest thing you have done?"}
+  ],
+  "topics": [
+    {"topic": "Speed maths (squares, near-100 products, decimals, roots)", "weight": 5},
+    {"topic": "Percentages and successive changes", "weight": 4},
+    {"topic": "Probability and permutations", "weight": 4},
+    {"topic": "Logical reasoning (series, blood relations, coding, seating)", "weight": 4},
+    {"topic": "Data interpretation", "weight": 3},
+    {"topic": "Puzzles", "weight": 3},
+    {"topic": "Markets basics (futures, long/short, spreads)", "weight": 2},
+    {"topic": "HR answers (why Futures First, riskiest thing)", "weight": 2}
+  ],
+  "tips": ["Each speed-maths question is easy; marks are lost by being slow. Skip anything that stalls you.",
+           "Count decimal places carefully (0.09^2 = 0.0081).",
+           "In interviews, answer mental maths out loud and stay calm under pressure; it is tested on purpose."],
+  "sources": [
+    "Glassdoor: Futures First Trainee International Markets and Trainee Market Analyst interview reviews (2024-2025)",
+    "GeeksforGeeks: Futures First interview experience, Market Analyst Trainee",
+    "LeetCode Discuss: Futures First Market Analyst Intern, Gurgaon, Aug 2023",
+    "IIT Bhubaneswar placement notes: Futures First"
+  ]
+}

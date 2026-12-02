@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlacementPilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#eef1f8; --ink:#1d1d1f; --muted:#6e6e73; --hair:rgba(255,255,255,.7); --glass:rgba(255,255,255,.6); --glass2:rgba(255,255,255,.82);
+    --shadow:0 1px 1px rgba(0,0,0,.03), 0 12px 32px -12px rgba(30,40,90,.2); --accent:#0a84ff; --accent2:#5e5ce6;
+    --good:#1f9d55; --bad:#e5383b; --warn:#d97706; --field:rgba(255,255,255,.75); --r:20px; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0c10; --ink:#f5f5f7; --muted:#a1a1a6; --hair:rgba(255,255,255,.1); --glass:rgba(32,34,44,.55);
+    --glass2:rgba(40,42,54,.85); --shadow:0 12px 40px -12px rgba(0,0,0,.6); --field:rgba(20,22,30,.7); --good:#30d158; --bad:#ff453a; --warn:#ff9f0a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15.5px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .blobs { position:fixed; inset:0; z-index:-1; overflow:hidden; }
+  .blobs i { position:absolute; border-radius:50%; filter:blur(80px); opacity:.5; animation:drift 24s ease-in-out infinite alternate; }
+  .blobs i:nth-child(1) { width:520px; height:520px; background:#8ec5ff; left:-140px; top:-120px; }
+  .blobs i:nth-child(2) { width:480px; height:480px; background:#c3b5ff; right:-140px; top:120px; animation-delay:-8s; }
+  .blobs i:nth-child(3) { width:420px; height:420px; background:#9ff0d6; left:35%; top:700px; animation-delay:-15s; }
+  @keyframes drift { to { transform:translate(70px,90px) scale(1.1); } }
+  @media (prefers-color-scheme: dark) { .blobs i { opacity:.25; } }
+  .glass { background:var(--glass); border:1px solid var(--hair); box-shadow:var(--shadow); backdrop-filter:saturate(180%) blur(22px); -webkit-backdrop-filter:saturate(180%) blur(22px); }
+  header.hero { position:relative; max-width:1040px; margin:0 auto; padding:56px 22px 26px; text-align:center; }
+  .brand { display:inline-flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; padding:7px 14px 7px 8px; border-radius:999px; }
+  .brand .logo { width:28px; height:28px; border-radius:9px; display:grid; place-items:center; background:linear-gradient(135deg,#0a84ff,#5e5ce6); color:#fff; }
+  #ai { display:inline-block; margin-left:8px; font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:rgba(120,120,140,.15); color:var(--muted); }
+  header.hero h1 { font-size:clamp(34px,6vw,62px); letter-spacing:-.035em; line-height:1.04; margin:18px 0 10px; font-weight:800; }
+  header.hero h1 .grad { background:linear-gradient(90deg,#0a84ff,#5e5ce6 55%,#bf5af2); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header.hero p { color:var(--muted); font-size:18px; max-width:620px; margin:0 auto; }
+  .float { position:absolute; width:58px; height:58px; border-radius:17px; display:grid; place-items:center; animation:bob 6s ease-in-out infinite; }
+  .float svg { width:26px; height:26px; }
+  .f1 { left:2%; top:60px; } .f2 { right:3%; top:48px; animation-delay:-2s; } .f3 { left:9%; bottom:0; animation-delay:-4s; } .f4 { right:10%; bottom:6px; animation-delay:-1s; }
+  @keyframes bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-13px) rotate(4deg); } }
+  @media (max-width:820px) { .float { display:none; } }
+  nav#tabs { position:sticky; top:12px; z-index:5; display:flex; gap:2px; padding:5px; border-radius:16px; width:max-content; max-width:calc(100% - 28px); margin:8px auto 0; overflow-x:auto; }
+  nav#tabs button { border:0; background:transparent; padding:9px 15px; border-radius:12px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap; transition:all .25s; }
+  nav#tabs button.on { background:var(--glass2); color:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,.1); }
+  nav#tabs button:hover:not(.on) { color:var(--ink); }
+  main { max-width:960px; margin:0 auto; padding:28px 20px 80px; }
+  section { display:none; } section.on { display:block; animation:rise .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  h2 { margin:0 0 4px; font-size:28px; letter-spacing:-.025em; font-weight:750; } .sub { color:var(--muted); margin:0 0 16px; }
+  h3 { letter-spacing:-.015em; }
+  .card { background:var(--glass); border:1px solid var(--hair); box-shadow:var(--shadow); backdrop-filter:saturate(180%) blur(22px); -webkit-backdrop-filter:saturate(180%) blur(22px);
+    border-radius:var(--r); padding:20px 22px; margin:14px 0; }
+  textarea, input, select { width:100%; font:inherit; color:var(--ink); padding:11px 13px; border:1px solid rgba(120,120,140,.22); border-radius:12px; background:var(--field);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.05); transition:border-color .2s, box-shadow .2s; }
+  textarea:focus, input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(10,132,255,.15); }
+  textarea { min-height:170px; resize:vertical; }
+  input[type=file] { padding:9px; }
+  label { font-weight:600; font-size:13.5px; display:block; margin:12px 0 6px; }
+  button.go { background:linear-gradient(135deg,#0a84ff,#5e5ce6); color:#fff; border:0; border-radius:999px; padding:11px 22px; font:inherit; font-weight:600; cursor:pointer; margin-top:14px;
+    box-shadow:0 8px 20px -8px rgba(10,132,255,.7); transition:transform .2s, box-shadow .2s, opacity .2s; }
+  button.go:hover { transform:translateY(-1px); box-shadow:0 12px 24px -8px rgba(10,132,255,.8); }
+  button.go:disabled { opacity:.55; cursor:wait; transform:none; }
+  button.ghost { background:var(--glass2); color:var(--ink); border:1px solid rgba(120,120,140,.22); border-radius:999px; padding:8px 14px; cursor:pointer; font:inherit; font-size:13.5px; font-weight:600; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .row3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; }
+  .chips span { display:inline-block; margin:3px 5px 3px 0; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:500; background:rgba(120,120,140,.13); }
+  .chips.good span { background:rgba(31,157,85,.13); color:var(--good); } .chips.bad span { background:rgba(229,56,59,.12); color:var(--bad); } .chips.warn span { background:rgba(217,119,6,.13); color:var(--warn); }
+  .gauge { display:flex; align-items:center; gap:22px; } .gauge svg { width:120px; height:120px; transform:rotate(-90deg); }
+  .gauge circle { fill:none; stroke-width:11; } .gauge .track { stroke:rgba(120,120,140,.15); } .gauge .val { stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .gauge .big { font-size:44px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+  .err { color:var(--bad); margin-top:10px; white-space:pre-wrap; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  .bul { border-left:3px solid var(--accent); padding:8px 14px; margin:10px 0; background:rgba(10,132,255,.06); border-radius:0 12px 12px 0; }
+  .bul .o { color:var(--muted); font-size:13px; text-decoration:line-through; }
+  pre.msg { white-space:pre-wrap; font:inherit; background:rgba(120,120,140,.08); padding:14px; border-radius:14px; margin:6px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; } th, td { text-align:left; padding:9px 8px; border-bottom:1px solid rgba(120,120,140,.15); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12.5px; }
+  .bar { height:30px; background:linear-gradient(90deg,#0a84ff,#5e5ce6); border-radius:10px; color:#fff; font-size:13px; font-weight:600; padding:5px 10px; white-space:nowrap; min-width:38px; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+  .funnel div { display:flex; align-items:center; gap:12px; margin:8px 0; } .funnel b { width:90px; font-weight:500; }
+  .day { border-radius:16px; padding:12px 16px; margin:10px 0; background:var(--glass); border:1px solid var(--hair); }
+  .day h4 { margin:0 0 4px; }
+  .steps { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:18px; }
+  .steps span { font-size:12.5px; font-weight:600; color:var(--muted); padding:5px 11px; border-radius:999px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  @media (max-width:720px) { .row, .row3 { grid-template-columns:1fr; } nav#tabs { width:auto; } }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<header class="hero">
+  <div class="float glass f1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+  <div class="float glass f2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5e5ce6" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+  <div class="float glass f3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#bf5af2" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+  <div class="float glass f4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#30b0c7" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+  <div class="brand glass"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>PlacementPilot<span id="ai">checking AI…</span></div>
+  <h1>From job post<br>to <span class="grad">offer.</span></h1>
+  <p>Check your fit, tailor your resume without inventing anything, reach out, and prepare with real candidates' experiences.</p>
+  <div class="steps"><span class="glass">Match</span><span class="glass">Tailor</span><span class="glass">Reach out</span><span class="glass">Prepare</span><span class="glass">Track</span></div>
+</header>
+<nav id="tabs" class="glass"></nav>
+<main>
+
+<section id="profile">
+  <h2>1. Your resume</h2>
+  <p class="sub">Upload once. It stays in this browser only (nothing is saved on the server).</p>
+  <div class="card">
+    <label>Upload PDF</label><input type="file" id="pdf" accept="application/pdf">
+    <label>…or paste resume text</label><textarea id="resume" placeholder="Paste your resume here"></textarea>
+    <div id="resume-skills" class="chips" style="margin-top:8px"></div>
+    <div id="resume-err" class="err"></div>
+  </div>
+</section>
+
+<section id="match">
+  <h2>2. Job match</h2>
+  <p class="sub">Paste a job description. The score uses a fixed skill list, so it's the same every time and you can see why.</p>
+  <div class="card">
+    <div class="row"><div><label>Company</label><input id="company" placeholder="e.g. HungerBox"></div><div><label>Role</label><input id="role" placeholder="e.g. Product Analyst"></div></div>
+    <label>Job description</label><textarea id="jd" placeholder="Paste the full job description"></textarea>
+    <button class="go" id="match-go">Check my fit</button> <button class="ghost" id="track-add-from-match" style="margin-left:8px">+ Add to tracker</button>
+    <div id="match-err" class="err"></div>
+  </div>
+  <div id="match-out"></div>
+</section>
+
+<section id="tailor">
+  <h2>3. Tailor my resume</h2>
+  <p class="sub">Rewrites your bullets for this job using only what's in your resume. Any number or skill the AI adds that isn't in your resume is flagged.</p>
+  <button class="go" id="tailor-go">Tailor for this job</button>
+  <div id="tailor-err" class="err"></div><div id="tailor-out"></div>
+</section>
+
+<section id="outreach">
+  <h2>4. Outreach message</h2>
+  <p class="sub">A cold email, a LinkedIn connection note and a follow-up, written from your real resume.</p>
+  <div class="card"><label>Who are you writing to? (optional)</label><input id="recipient" placeholder="e.g. a senior from my college who works there as a Product Analyst">
+  <button class="go" id="outreach-go">Draft messages</button><div id="outreach-err" class="err"></div></div>
+  <div id="outreach-out"></div>
+</section>
+
+<section id="prep">
+  <h2>5. Company prep pack</h2>
+  <p class="sub">Test format, past questions and interview rounds from real candidates' experiences.</p>
+  <div class="card"><label>Saved packs</label><select id="pack-list"></select><button class="go" id="pack-go">Open pack</button></div>
+  <div class="card"><label>No pack for your company? Paste candidate experiences (GeeksforGeeks, LeetCode Discuss, Glassdoor, seniors' notes)</label>
+    <input id="pack-company" placeholder="Company name"><textarea id="pack-text" placeholder="Paste several interview experiences here" style="margin-top:8px"></textarea>
+    <button class="go" id="extract-go">Build prep pack</button><div id="prep-err" class="err"></div></div>
+  <div id="pack-out"></div>
+</section>
+
+<section id="plan">
+  <h2>6. Prep planner</h2>
+  <p class="sub">A day-by-day plan up to your test date. Heavier topics get more time; the last day is a mock test and revision.</p>
+  <div class="card">
+    <div class="row"><div><label>Test date</label><input type="date" id="test-date"></div><div><label>Hours per day</label><input type="number" id="hours" value="3" min="0.5" max="14" step="0.5"></div></div>
+    <label>Topics (one per line, weight 1-5 after a | , e.g. "Probability | 4")</label>
+    <textarea id="topics" style="min-height:120px">Speed maths | 5
+Probability | 4
+Logical reasoning | 4
+SQL | 3
+HR answers | 2</textarea>
+    <button class="go" id="plan-go">Make my plan</button><div id="plan-err" class="err"></div>
+  </div>
+  <div id="plan-out"></div>
+</section>
+
+<section id="track">
+  <h2>7. Application tracker</h2>
+  <p class="sub">Saved in this browser. The funnel shows where your applications drop off.</p>
+  <div class="card">
+    <div class="row3"><input id="t-company" placeholder="Company"><input id="t-role" placeholder="Role"><select id="t-stage"></select></div>
+    <button class="go" id="t-add">Add application</button>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Your funnel</h3><div id="funnel" class="funnel"></div><div id="rates" class="muted"></div></div>
+  <div class="card"><table id="t-table"></table></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("pp_" + k)) ?? d; } catch (e) { return d; } },
+                set: (k, v) => { try { localStorage.setItem("pp_" + k, JSON.stringify(v)); } catch (e) {} } };
+
+// tabs
+const TABS = [["profile", "Resume"], ["match", "Job match"], ["tailor", "Tailor"], ["outreach", "Outreach"], ["prep", "Prep pack"], ["plan", "Planner"], ["track", "Tracker"]];
+$("tabs").innerHTML = TABS.map(([id, t], i) => `<button data-t="${id}">${i + 1}. ${t}</button>`).join("");
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === id)); store.set("tab", id); };
+$("tabs").onclick = e => e.target.dataset.t && show(e.target.dataset.t);
+show(store.get("tab", "profile"));
+
+async function api(path, body, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(path, body instanceof FormData ? { method: "POST", body } :
+      body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : (j.detail ? j.detail.map(d => d.msg).join("; ") : `Error ${r.status}`));
+    return j;
+  } finally { if (btn) btn.disabled = false; }
+}
+fetch("/api/health").then(r => r.json()).then(h => $("ai").textContent = "AI: " + h.ai).catch(() => $("ai").textContent = "server offline");
+
+// persisted inputs
+["resume", "jd", "company", "role", "recipient", "test-date", "hours", "topics"].forEach(id => {
+  const v = store.get("f_" + id, null); if (v !== null) $(id).value = v;
+  $(id).addEventListener("input", () => store.set("f_" + id, $(id).value));
+});
+const need = (errEl) => {
+  if ($("resume").value.trim().length < 50) { $(errEl).textContent = "Add your resume in tab 1 first."; return false; }
+  if ($("jd").value.trim().length < 50) { $(errEl).textContent = "Paste a job description in tab 2 first."; return false; }
+  $(errEl).textContent = ""; return true;
+};
+const chips = (arr, cls) => arr.length ? `<div class="chips ${cls}">${arr.map(x => `<span>${esc(x.skill ?? x)}</span>`).join("")}</div>` : `<div class="muted">none</div>`;
+
+// 1. resume
+$("pdf").onchange = async () => {
+  const f = $("pdf").files[0]; if (!f) return; const fd = new FormData(); fd.append("file", f);
+  $("resume-err").textContent = "Reading PDF…";
+  try { const j = await api("/api/resume/pdf", fd); $("resume").value = j.text; store.set("f_resume", j.text);
+    $("resume-err").textContent = ""; $("resume-skills").innerHTML = "<span class='muted'>Skills found: </span>" + j.skills.map(s => `<span>${esc(s)}</span>`).join(""); }
+  catch (e) { $("resume-err").textContent = e.message; }
+};
+
+// 2. match
+$("match-go").onclick = async () => {
+  if (!need("match-err")) return;
+  try {
+    const m = await api("/api/match", { resume: $("resume").value, jd: $("jd").value }, $("match-go"));
+    const col = m.score >= 70 ? "#30d158" : m.score >= 50 ? "#ff9f0a" : "#ff453a";
+    const C = 2 * Math.PI * 52;
+    $("match-out").innerHTML = `<div class="card"><div class="gauge"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="val" id="gv" cx="60" cy="60" r="52" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div><div class="big" id="gnum" style="color:${col}">0</div><div style="font-weight:600">${esc(m.verdict)}</div></div></div>
+      <p class="muted">${esc(m.formula)} · skill coverage ${m.coverage_pct}% · text similarity ${m.text_similarity}</p>
+      <div class="row"><div><label>Required skills you have</label>${chips(m.matched_required, "good")}</div>
+        <div><label>Required skills missing</label>${chips(m.missing_required, "bad")}</div></div>
+      <div class="row"><div><label>Nice-to-have skills you have</label>${chips(m.matched_preferred, "good")}</div>
+        <div><label>Nice-to-have skills missing</label>${chips(m.missing_preferred, "warn")}</div></div>
+      <label>Your other skills (not asked for)</label>${chips(m.extra_resume_skills, "")}</div>`;
+    requestAnimationFrame(() => { $("gv").style.strokeDashoffset = C * (1 - m.score / 100); });
+    const t0 = performance.now(); const tick = t => { const p = Math.min(1, (t - t0) / 1100); $("gnum").textContent = Math.round(m.score * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    store.set("last_score", { company: $("company").value, score: m.score });
+  } catch (e) { $("match-err").textContent = e.message; }
+};
+
+// 3. tailor
+$("tailor-go").onclick = async () => {
+  if (!need("tailor-err")) return;
+  $("tailor-out").innerHTML = "<p class='muted'>Working… (10-30 seconds)</p>";
+  try {
+    const t = await api("/api/tailor", { resume: $("resume").value, jd: $("jd").value }, $("tailor-go"));
+    const c = t.check || {};
+    $("tailor-out").innerHTML = `<div class="card">${c.ok ? `<p style="color:var(--good)">✓ Every number and skill below appears in your resume.</p>` :
+      `<p style="color:var(--bad)">⚠ Check before using: not found in your resume: ${esc([...(c.unsupported_numbers || []), ...(c.unsupported_skills || [])].join(", "))}</p>`}
+      <label>Summary for this job</label><p>${esc(t.summary)}</p>
+      <label>Order your projects like this</label><ol>${(t.reorder || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      <label>Tailored bullets</label>${(t.bullets || []).map(b => `<div class="bul"><b>${esc(b.project)}</b><div class="o">${esc(b.original)}</div><div>${esc(b.tailored)}</div></div>`).join("")}
+      <label>Gaps and how to show them honestly</label><ul>${(t.gaps_to_address || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="muted">Model: ${esc(t.model)}</p></div>`;
+  } catch (e) { $("tailor-out").innerHTML = ""; $("tailor-err").textContent = e.message; }
+};
+
+// 4. outreach
+$("outreach-go").onclick = async () => {
+  if (!need("outreach-err")) return;
+  $("outreach-out").innerHTML = "<p class='muted'>Working…</p>";
+  try {
+    const o = await api("/api/outreach", { resume: $("resume").value, jd: $("jd").value, company: $("company").value, recipient: $("recipient").value }, $("outreach-go"));
+    const c = o.check || {};
+    const block = (title, txt) => `<label>${title} <button class="ghost" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy</button></label><pre class="msg">${esc(txt)}</pre>`;
+    $("outreach-out").innerHTML = `<div class="card">${c.ok ? "" : `<p style="color:var(--bad)">⚠ Not found in your resume: ${esc([...(c.unsupported_numbers || []), ...(c.unsupported_skills || [])].join(", "))}</p>`}
+      ${block("Email subject", o.email_subject)}${block("Email", o.email)}${block(`LinkedIn note (${(o.linkedin_note || "").length}/300)`, o.linkedin_note)}${block("Follow-up (after 5-7 days)", o.follow_up)}</div>`;
+  } catch (e) { $("outreach-out").innerHTML = ""; $("outreach-err").textContent = e.message; }
+};
+
+// 5. prep
+let currentPack = null;
+api("/api/prep").then(list => $("pack-list").innerHTML = list.map(p => `<option value="${esc(p.slug)}">${esc(p.company)} · ${esc(p.role)}</option>`).join(""));
+function renderPack(p) {
+  currentPack = p; const ot = p.online_test || {};
+  $("pack-out").innerHTML = `<div class="card"><h3 style="margin-top:0">${esc(p.company)} · ${esc(p.role || "")}</h3>
+    <label>Online test</label><table><tr><th>Section</th><th>Questions</th><th>Minutes</th><th>Format</th><th>Topics</th></tr>
+    ${(ot.sections || []).map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.questions ?? "?")}</td><td>${esc(s.minutes ?? "?")}</td><td>${esc(s.format)}</td><td>${esc((s.topics || []).join(", "))}</td></tr>`).join("")}</table>
+    <p class="muted">Negative marking: ${esc(ot.negative_marking || "unknown")}. ${esc((ot.notes || []).join(" · "))}</p>
+    <label>Rounds</label><ol>${(p.rounds || []).map(r => `<li><b>${esc(r.name)}:</b> ${esc(r.what_happens)}</li>`).join("")}</ol>
+    <label>Questions asked before</label><table><tr><th>Round</th><th>Question</th></tr>${(p.past_questions || []).map(q => `<tr><td>${esc(q.round)}</td><td>${esc(q.question)}</td></tr>`).join("")}</table>
+    <label>Tips</label><ul>${(p.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p class="muted">Sources: ${esc((p.sources || []).join("; "))}</p>
+    <button class="go" id="pack-to-plan">Make a prep plan from this pack →</button></div>`;
+  $("pack-to-plan").onclick = () => { $("topics").value = (p.topics || []).map(t => `${t.topic} | ${t.weight}`).join("\n"); store.set("f_topics", $("topics").value); show("plan"); };
+}
+$("pack-go").onclick = async () => { try { renderPack(await api("/api/prep/" + $("pack-list").value, null, $("pack-go"))); } catch (e) { $("prep-err").textContent = e.message; } };
+$("extract-go").onclick = async () => {
+  $("prep-err").textContent = "";
+  try { renderPack(await api("/api/prep/extract", { company: $("pack-company").value, text: $("pack-text").value }, $("extract-go"))); }
+  catch (e) { $("prep-err").textContent = e.message; }
+};
+
+// 6. plan
+if (!$("test-date").value) { const d = new Date(Date.now() + 7 * 864e5); $("test-date").value = d.toISOString().slice(0, 10); }
+$("plan-go").onclick = async () => {
+  $("plan-err").textContent = "";
+  const topics = $("topics").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [t, w] = l.split("|"); return { topic: t.trim(), weight: Math.max(1, Math.min(5, parseInt(w) || 3)) }; });
+  const today = new Date(); const iso = new Date(today.getTime() - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  try {
+    const p = await api("/api/plan", { test_date: $("test-date").value, hours_per_day: +$("hours").value, topics, today: iso }, $("plan-go"));
+    const hm = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min" : ""}` : `${m} min`;
+    $("plan-out").innerHTML = `<p class="muted">${p.summary.days} days until the test. Time per topic: ${p.summary.topics.map(t => `${esc(t.topic)} ${hm(t.minutes)}`).join(" · ")}</p>` +
+      p.days.map(d => `<div class="day"><h4>Day ${d.day} · ${new Date(d.date + "T00:00").toDateString()} · ${hm(d.total_minutes)}</h4><ul>${d.blocks.map(b => `<li>${esc(b.what)}: ${hm(b.minutes)}</li>`).join("")}</ul></div>`).join("");
+  } catch (e) { $("plan-err").textContent = e.message; }
+};
+
+// 7. tracker
+const STAGES = ["Saved", "Applied", "OA", "Interview", "Offer", "Rejected"];
+$("t-stage").innerHTML = STAGES.map(s => `<option>${s}</option>`).join("");
+let apps = store.get("apps", []);
+function renderTracker() {
+  store.set("apps", apps);
+  $("t-table").innerHTML = "<tr><th>Company</th><th>Role</th><th>Stage</th><th>Fit</th><th>Updated</th><th></th></tr>" + apps.map((a, i) =>
+    `<tr><td>${esc(a.company)}</td><td>${esc(a.role)}</td><td><select data-i="${i}" class="st">${STAGES.map(s => `<option${s === a.stage ? " selected" : ""}>${s}</option>`).join("")}</select></td>
+     <td>${a.score ?? ""}</td><td class="muted">${esc(a.updated)}</td><td><button class="ghost" data-del="${i}">✕</button></td></tr>`).join("");
+  // furthest stage reached counts for every earlier stage (an interview means you also applied and cleared the OA)
+  const rank = s => ({ Saved: 0, Applied: 1, OA: 2, Interview: 3, Offer: 4 }[s] ?? -1);
+  const reached = st => apps.filter(a => Math.max(rank(a.stage), rank(a.best || a.stage)) >= rank(st)).length;
+  const counts = ["Applied", "OA", "Interview", "Offer"].map(s => [s, reached(s)]);
+  const max = Math.max(1, counts[0][1]);
+  $("funnel").innerHTML = counts.map(([s, n]) => `<div><b>${s}</b><div class="bar" style="width:${Math.max(6, 100 * n / max)}%">${n}</div></div>`).join("");
+  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+  $("rates").textContent = `Applied → OA ${pct(counts[1][1], counts[0][1])} · OA → Interview ${pct(counts[2][1], counts[1][1])} · Interview → Offer ${pct(counts[3][1], counts[2][1])} · Rejected: ${apps.filter(a => a.stage === "Rejected").length}`;
+}
+const addApp = (company, role, stage, score) => { if (!company.trim()) return;
+  apps.unshift({ company, role, stage, best: stage, score, updated: new Date().toLocaleDateString() }); renderTracker(); };
+$("t-add").onclick = () => { addApp($("t-company").value, $("t-role").value, $("t-stage").value); $("t-company").value = $("t-role").value = ""; };
+$("track-add-from-match").onclick = () => { const ls = store.get("last_score", {}); addApp($("company").value || "Unnamed", $("role").value, "Applied", ls.company === $("company").value ? ls.score : undefined); show("track"); };
+$("t-table").onchange = e => { if (e.target.classList.contains("st")) { const a = apps[+e.target.dataset.i];
+  if (e.target.value !== "Rejected" && rank2(e.target.value) > rank2(a.best)) a.best = e.target.value;
+  a.stage = e.target.value; a.updated = new Date().toLocaleDateString(); renderTracker(); } };
+const rank2 = s => ({ Saved: 0, Applied: 1, OA: 2, Interview: 3, Offer: 4 }[s] ?? -1);
+$("t-table").onclick = e => { if (e.target.dataset.del !== undefined) { apps.splice(+e.target.dataset.del, 1); renderTracker(); } };
+renderTracker();
+</script>
+</body>
+</html>
