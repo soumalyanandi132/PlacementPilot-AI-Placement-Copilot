@@ -1,4 +1,4 @@
-> **Attribution:** This repository is a copy of [PlacementPilot by Harsh Jindal](https://github.com/HarshJ05/placementpilot). The original project and README were created by Harsh Jindal. The MIT license and copyright notice are preserved in LICENSE. This copy is not a claim of original authorship.
+
 
 # PlacementPilot
 
